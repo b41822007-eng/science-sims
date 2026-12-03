@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projectile Motion 3D - Particle in a Box</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:white}
+header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
+header a{color:#38bdf8;text-decoration:none;font-weight:700}
+h1{font-size:18px;margin:0}h1 span{font-size:12px;color:#94a3b8;display:block;font-weight:400}
+#wrap{position:relative;height:62vh;background:#020617}
+canvas{display:block}
+#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.7);padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.7;backdrop-filter:blur(4px)}
+#hud b{color:#facc15}.g{color:#4ade80}.r{color:#f87171}.b{color:#60a5fa}.y{color:#facc15}
+#controls{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1e293b;padding:12px;border-radius:14px}
+.card label{font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px}
+input[type=range]{width:100%}input[type=number]{width:100%;padding:8px;border-radius:8px;border:none;background:#0f172a;color:white}
+button{padding:12px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px}
+.launch{background:#22c55e;color:white}.reset{background:#ef4444;color:white}.pause{background:#f59e0b}
+.legend{padding:0 14px 14px;font-size:13px;color:#cbd5e1;line-height:1.8}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+@media(max-width:600px){#controls{grid-template-columns:1fr}#hud{font-size:12px}}
+</style></head>
+<body>
+<header><div><h1>🎯 Projectile Motion 3D<span>Particle in a Box • Vectors • Velocity • Acceleration</span></h1></div><a href="index.html">← Home</a></header>
+<div id="wrap"><div id="hud">
+⏱ Time: <b id="t">0.00 s</b><br>
+📍 Pos: (<b id="pos">0, 0, 0</b>) m<br>
+<span class="g">→ Velocity:</span> <b id="vel">0 m/s</b> | Vx <span id="vx">0</span> Vy <span id="vy">0</span> Vz <span id="vz">0</span><br>
+<span class="r">↓ Acceleration:</span> <b>0, -9.8, 0 m/s²</b><br>
+<span class="b">↗ Height:</span> <b id="h">0 m</b> &nbsp; <span class="y">↔ Range:</span> <b id="range">0 m</b> &nbsp; Max H: <b id="maxh">0 m</b>
+</div></div>
+<div id="controls">
+<div class="card"><label>🚀 Initial Speed: <b id="vVal">18 m/s</b></label><input type="range" id="speed" min="5" max="30" value="18"></div>
+<div class="card"><label>📐 Launch Angle: <b id="aVal">55°</b></label><input type="range" id="angle" min="15" max="85" value="55"></div>
+<div class="card"><label>🧭 Direction (in Box): <b id="dVal">45°</b></label><input type="range" id="dir" min="0" max="360" value="45"></div>
+<div class="card"><label>🌍 Gravity: <b id="gVal">9.8 m/s²</b></label><input type="range" id="grav" min="1.6" max="24.8" step="0.1" value="9.8"></div>
+<div class="card"><label>📦 Box Size: <b id="boxVal">20 m</b></label><input type="range" id="box" min="12" max="30" value="20"></div>
+<div class="card"><label>⏩ Slow Motion</label><input type="range" id="slow" min="0.2" max="1" step="0.1" value="1"></div>
+</div>
+<div style="padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+<button class="launch" onclick="launch()">🚀 LAUNCH</button>
+<button class="pause" onclick="togglePause()">⏸ PAUSE</button>
+<button class="reset" onclick="reset()">🔄 RESET</button>
+</div>
+<div class="legend">
+<span class="dot" style="background:#4ade80"></span><b style="color:#4ade80">Green Arrow = Velocity Vector</b> (changes size & direction)<br>
+<span class="dot" style="background:#f87171"></span><b style="color:#f87171">Red Arrow = Acceleration / Gravity</b> (always down, -9.8)<br>
+<span class="dot" style="background:#facc15"></span><b style="color:#facc15">Yellow Line = Trajectory Trail</b> • <span class="dot" style="background:#60a5fa"></span><b style="color:#60a5fa">Blue = Shadow on Floor</b><br>
+💡 Particle bounces inside the box! Watch velocity shrink at top, grow when falling.
+</div>
+<script>
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x020617);
+let camera=new THREE.PerspectiveCamera(60,window.innerWidth/(window.innerHeight*0.62),0.1,200);
+camera.position.set(22,16,26);
+let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth,window.innerHeight*0.62);
+document.getElementById('wrap').appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.7));
+let light=new THREE.DirectionalLight(0xffffff,0.8); light.position.set(10,20,10); scene.add(light);
+let BOX=20, boxGroup=new THREE.Group(); scene.add(boxGroup);
+let edges=null, grid=null;
+function buildBox(){
+  boxGroup.clear();
+  let geo=new THREE.BoxGeometry(BOX,BOX,BOX);
+  edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.7}));
+  edges.position.y=BOX/2; boxGroup.add(edges);
+  grid=new THREE.GridHelper(BOX,10,0x334155,0x1e293b); boxGroup.add(grid);
+  let floor=new THREE.Mesh(new THREE.PlaneGeometry(BOX,BOX),new THREE.MeshBasicMaterial({color:0x0f172a,transparent:true,opacity:0.4,side:THREE.DoubleSide}));
+  floor.rotation.x=-Math.PI/2; boxGroup.add(floor);
+}
+buildBox();
+let ball=new THREE.Mesh(new THREE.SphereGeometry(0.7,32,32),new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0x92400e}));
+scene.add(ball);
+let shadow=new THREE.Mesh(new THREE.CircleGeometry(0.7,32),new THREE.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:0.6}));
+shadow.rotation.x=-Math.PI/2; shadow.position.y=0.05; scene.add(shadow);
+function makeArrow(color){ let a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),3,color,0.8,0.4); scene.add(a); return a;}
+let velArrow=makeArrow(0x4ade80), accArrow=makeArrow(0xf87171);
+let trailGeo=new THREE.BufferGeometry(); let trailPts=[]; let trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xfacc15})); scene.add(trail);
+let pos=new THREE.Vector3(0,0.7,0), vel=new THREE.Vector3(), running=false, paused=false, time=0, maxH=0, startX=0, startZ=0;
+function placeBall(){ ball.position.copy(pos); shadow.position.set(pos.x,0.05,pos.z); velArrow.position.copy(pos); accArrow.position.copy(pos);
+  if(vel.length()>0.1){ velArrow.setDirection(vel.clone().normalize()); velArrow.setLength(vel.length()*0.25,0.8,0.4);} 
+  accArrow.setDirection(new THREE.Vector3(0,-1,0)); accArrow.setLength(2.5,0.6,0.3);
+}
+placeBall();
+function launch(){
+  let s=+document.getElementById('speed').value, ang=+document.getElementById('angle').value*Math.PI/180, dir=+document.getElementById('dir').value*Math.PI/180, g=+document.getElementById('grav').value;
+  pos.set(-BOX/2+1,0.7,-BOX/2+1); startX=pos.x; startZ=pos.z; time=0; maxH=0; trailPts=[]; running=true; paused=false;
+  vel.set(Math.cos(ang)*Math.cos(dir)*s, Math.sin(ang)*s, Math.cos(ang)*Math.sin(dir)*s);
+  placeBall();
+}
+function reset(){ running=false; pos.set(0,0.7,0); vel.set(0,0,0); time=0; maxH=0; trailPts=[]; trailGeo.setFromPoints([]); placeBall(); updateHUD();}
+function togglePause(){ paused=!paused; }
+function updateHUD(){
+  document.getElementById('t').textContent=time.toFixed(2)+' s';
+  document.getElementById('pos').textContent=pos.x.toFixed(1)+', '+pos.y.toFixed(1)+', '+pos.z.toFixed(1);
+  document.getElementById('vel').textContent=vel.length().toFixed(1)+' m/s';
+  document.getElementById('vx').textContent=vel.x.toFixed(1); document.getElementById('vy').textContent=vel.y.toFixed(1); document.getElementById('vz').textContent=vel.z.toFixed(1);
+  document.getElementById('h').textContent=pos.y.toFixed(1)+' m';
+  document.getElementById('range').textContent=Math.hypot(pos.x-startX,pos.z-startZ).toFixed(1)+' m';
+  document.getElementById('maxh').textContent=maxH.toFixed(1)+' m';
+}
+let clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  let dt=Math.min(clock.getDelta(),0.05); let slow=+document.getElementById('slow').value;
+  if(running && !paused){
+    let g=+document.getElementById('grav').value; dt*=slow; time+=dt;
+    vel.y-=g*dt; pos.add(vel.clone().multiplyScalar(dt));
+    let half=BOX/2-0.7;
+    if(pos.x>half||pos.x<-half){ vel.x*=-0.7; pos.x=Math.max(-half,Math.min(half,pos.x)); }
+    if(pos.z>half||pos.z<-half){ vel.z*=-0.7; pos.z=Math.max(-half,Math.min(half,pos.z)); }
+    if(pos.y<0.7){ pos.y=0.7; if(Math.abs(vel.y)>1) vel.y*=-0.6; else {vel.y=0; vel.x*=0.9; vel.z*=0.9; if(vel.length()<0.5) running=false;} }
+    if(pos.y>BOX-0.7){ pos.y=BOX-0.7; vel.y*=-0.6; }
+    maxH=Math.max(maxH,pos.y); trailPts.push(pos.clone()); if(trailPts.length>400) trailPts.shift();
+    trailGeo.setFromPoints(trailPts); placeBall(); updateHUD();
+  }
+  // rotate camera slowly
+  let t=Date.now()*0.0001; camera.position.x=Math.cos(t)*28; camera.position.z=Math.sin(t)*28; camera.lookAt(0,BOX/2,0);
+  renderer.render(scene,camera);
+}
+animate(); updateHUD();
+['speed','angle','dir','grav','box','slow'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{
+    if(id=='speed') document.getElementById('vVal').textContent=e.target.value+' m/s';
+    if(id=='angle') document.getElementById('aVal').textContent=e.target.value+'°';
+    if(id=='dir') document.getElementById('dVal').textContent=e.target.value+'°';
+    if(id=='grav') document.getElementById('gVal').textContent=e.target.value+' m/s²';
+    if(id=='box'){ document.getElementById('boxVal').textContent=e.target.value+' m'; BOX=+e.target.value; buildBox(); reset(); }
+  });
+});
+window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/(window.innerHeight*0.62); camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight*0.62); });
+</script></body></html>
