@@ -3,103 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Geomagnetic Reversal</title>
+<title>Geomagnetic Reversal | Geophysics Lab - UDSM</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#020617;color:white;font-family:Arial,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-#top{padding:10px;text-align:center;background:#0f172a}
-#top h1{font-size:19px;color:#38bdf8}
-#top p{font-size:13px;color:#cbd5e1}
-#stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,#1e293b 0%,#020617 75%);overflow:hidden}
-#globe-wrap{position:relative;width:300px;height:300px}
-#globe{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#60a5fa,#2563eb 45%,#1e3a8a 70%,#0f172a 100%);position:relative;overflow:hidden;box-shadow:0 0 60px #2563eb88, inset -20px -20px 40px #00000088;transition:transform 0.2s}
-#globe.spinning{animation:spin 6s linear infinite}
+body{background:#020617;color:#e2e8f0;font-family:'Segoe UI',Arial,sans-serif}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a);padding:14px;text-align:center;border-bottom:3px solid #38bdf8}
+header h1{font-size:18px;color:#38bdf8}
+header p{font-size:12px;color:#94a3b8}
+.tabs{display:flex;background:#0f172a;position:sticky;top:0;z-index:20}
+.tabs button{flex:1;padding:12px;border:none;background:transparent;color:#94a3b8;font-weight:bold;cursor:pointer}
+.tabs button.active{background:#1e293b;color:#38bdf8;border-bottom:3px solid #38bdf8}
+.page{display:none;padding:14px;padding-bottom:30px}
+.page.active{display:block}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{color:#38bdf8;font-size:15px;margin-bottom:8px}
+.card p,.card li{font-size:13.5px;line-height:1.6;color:#cbd5e1}
+.card li{margin-left:16px;margin-bottom:4px}
+#stage{display:flex;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle,#1e293b,#020617);border-radius:12px;min-height:340px;position:relative;overflow:hidden}
+#globe-wrap{position:relative;width:280px;height:280px}
+#globe{width:280px;height:280px;border-radius:50%;background:url('https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg') center/cover;box-shadow:0 0 50px #2563eb66, inset -25px -25px 50px #000000aa;position:relative;overflow:hidden}
+#globe.spinning{animation:spin 8s linear infinite}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.continent{position:absolute;background:#22c55e;border-radius:50%;opacity:0.9}
-.c1{width:90px;height:55px;top:60px;left:50px}
-.c2{width:60px;height:80px;top:130px;left:160px}
-.c3{width:70px;height:40px;top:40px;left:180px}
-.c4{width:50px;height:50px;top:180px;left:70px}
-.c5{width:80px;height:35px;top:210px;left:140px}
-#field{position:absolute;inset:-40px;border:2px dashed #facc15;border-radius:50%;opacity:0.7;animation:spin 10s linear infinite reverse}
-#field2{position:absolute;inset:-75px;border:2px dashed #facc15;border-radius:50%;opacity:0.4;animation:spin 14s linear infinite}
-#north{position:absolute;top:-35px;left:50%;transform:translateX(-50%);background:#ef4444;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;z-index:5}
-#south{position:absolute;bottom:-35px;left:50%;transform:translateX(-50%);background:#3b82f6;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;z-index:5}
-#controls{padding:12px;background:#0f172a;display:flex;flex-direction:column;gap:10px}
-#status{text-align:center;font-weight:bold;font-size:17px;color:#facc15}
-.row{display:flex;gap:8px}
-button{flex:1;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:15px}
+#field{position:absolute;inset:-35px;border:2px dashed #facc15;border-radius:50%;opacity:.7;animation:spin 12s linear infinite reverse}
+#field2{position:absolute;inset:-65px;border:1.5px dashed #facc15;border-radius:50%;opacity:.35;animation:spin 16s linear infinite}
+.badge{position:absolute;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;z-index:5}
+#north{top:-28px;background:#ef4444}
+#south{bottom:-28px;background:#3b82f6}
+#status{text-align:center;font-weight:bold;font-size:16px;color:#facc15;margin:10px 0}
+.row{display:flex;gap:8px;margin-bottom:10px}
+button.btn{flex:1;padding:13px;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer}
 #flipBtn{background:#ef4444;color:white}
 #spinBtn{background:#22c55e;color:white}
-#resetBtn{background:#334155;color:white;padding:12px}
+#resetBtn{background:#334155;color:white;width:100%;padding:12px;border:none;border-radius:10px;font-weight:bold}
 input{width:100%}
-.label{font-size:12px;color:#94a3b8;text-align:center}
+.small{font-size:11px;color:#94a3b8;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{border:1px solid #334155;padding:7px;text-align:left}
+th{background:#1e293b;color:#38bdf8}
+.quiz-opt{display:block;width:100%;text-align:left;background:#1e293b;color:white;border:1px solid #334155;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="top"><h1>🌍 GEOMAGNETIC REVERSAL</h1><p>Sumaku ya Dunia inabadilika! Bonyeza ZUNGUSHA</p></div>
-<div id="stage">
-  <div id="globe-wrap">
-    <div id="field"></div><div id="field2"></div>
-    <div id="north">N ⬆ KASKAZINI</div>
-    <div id="south">S ⬇ KUSINI</div>
-    <div id="globe">
-      <div class="continent c1"></div><div class="continent c2"></div><div class="continent c3"></div><div class="continent c4"></div><div class="continent c5"></div>
-    </div>
-  </div>
+<header><h1>🌍 GEOMAGNETIC REVERSAL SIMULATION</h1><p>Geophysics Lab • Paleomagnetism & Dynamo Theory • Level: University</p></header>
+<div class="tabs">
+<button class="active" onclick="showPage('sim',this)">1. SIMULATION</button>
+<button onclick="showPage('theory',this)">2. NADHARIA</button>
+<button onclick="showPage('data',this)">3. DATA & QUIZ</button>
 </div>
-<div id="controls">
-  <div id="status">NORMAL • Nguvu: 100%</div>
-  <div class="row"><button id="flipBtn">🔄 BADILISHA SUMAKU</button><button id="spinBtn">▶ ZUNGUSHA</button></div>
-  <div><div class="label">Nguvu ya Sumaku: <span id="powerVal">100%</span></div><input type="range" id="power" min="0" max="100" value="100"></div>
-  <button id="resetBtn">Rudisha Kama Mwanzo</button>
-</div>
-<script>
-let flipped=false, spinning=false, power=100;
-let globe=document.getElementById('globe');
-let status=document.getElementById('status');
-let north=document.getElementById('north');
-let south=document.getElementById('south');
-let field=document.getElementById('field');
-let field2=document.getElementById('field2');
-document.getElementById('flipBtn').onclick=()=>{
-  flipped=!flipped;
-  status.textContent=(flipped?'REVERSED!':'NORMAL')+' • Nguvu: '+power+'%';
-  status.style.color=flipped?'#ef4444':'#facc15';
-  north.textContent=flipped?'S ⬆ KUSINI':'N ⬆ KASKAZINI';
-  south.textContent=flipped?'N ⬇ KASKAZINI':'S ⬇ KUSINI';
-  north.style.background=flipped?'#3b82f6':'#ef4444';
-  south.style.background=flipped?'#ef4444':'#3b82f6';
-  globe.style.transform='rotate(180deg)';
-  setTimeout(()=>globe.style.transform='rotate(0deg)',600);
-};
-document.getElementById('spinBtn').onclick=(e)=>{
-  spinning=!spinning;
-  if(spinning){globe.classList.add('spinning'); e.target.textContent='⏸ SIMAMISHA';}
-  else{globe.classList.remove('spinning'); e.target.textContent='▶ ZUNGUSHA';}
-};
-document.getElementById('resetBtn').onclick=()=>{
-  flipped=false; spinning=false; power=100;
-  document.getElementById('power').value=100;
-  document.getElementById('powerVal').textContent='100%';
-  status.textContent='NORMAL • Nguvu: 100%';
-  globe.classList.remove('spinning');
-  document.getElementById('spinBtn').textContent='▶ ZUNGUSHA';
-};
-document.getElementById('power').oninput=(e)=>{
-  power=e.target.value;
-  document.getElementById('powerVal').textContent=power+'%';
-  status.textContent=(flipped?'REVERSED!':'NORMAL')+' • Nguvu: '+power+'%';
-  field.style.opacity=power/100;
-  field2.style.opacity=(power/100)*0.6;
-};
-// Gusisha kuzungusha kwa kidole
-let startX=0, rot=0;
-globe.addEventListener('touchstart',e=>{startX=e.touches[0].clientX});
-globe.addEventListener('touchmove',e=>{
-  let dx=e.touches[0].clientX-startX;
-  rot+=dx*0.5; globe.style.transform='rotate('+rot+'deg)'; startX=e.touches[0].clientX;
-});
-</script>
-</body>
-</html>
+
+<div id="sim" class="page active">
+<div class="card"><h3>🔬 Lengo la Jaribio</h3><p>Kuchunguza jinsi uga wa sumaku wa Dunia (Geomagnetic Field) unavyobadilika mwelekeo - tukio linaloitwa <b>Geomagnetic Reversal</b>. Chunguza athari za kupungua kwa nguvu na kubadilika kwa Ncha.</p></div>
+<div id="stage"><div id="globe-wrap"><div id="field"></div><div id="field2"></div><div id="north" class="badge">N • MAGNETIC NORTH</div><div id="south" class="badge">S • MAGNETIC SOUTH</div><div id="globe"></div></div></div>
+<div id="status">NORMAL POLARITY • Dipole Moment: 7.8 × 10²² A·m²</div>
+<div class="row"><button class="btn" id="flipBtn">🔄 TRIGGER REVERSAL</button><button class="btn" id="spinBtn">▶ ROTATE EARTH</button></div>
+<div class="card"><p class="small">Magnetic Field Strength</p><p style="text-align:center"><b id="powerVal">100%</b> • <span id="powerDesc">Stable Dipole</span></p><input type="range" id="power" min="0" max="100" value="100"><p class="small">Punguza hadi 10% - ndiyo kinachotokea wakati wa Reversal halisi</p></div>
+<button id="resetBtn">↺ RESET EXPERIMENT</button>
+<div class="card"><h3>📝 Uchunguzi (Observation)</h3><p id="observe">Uga uko imara. Dipole ina
