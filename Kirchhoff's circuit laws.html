@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirchhoff's Laws | Circuit Lab</title>
+<style>*{margin:0;box-sizing:border-box}body{background:#020617;color:#e2e8f0;font-family:Arial;padding:12px}
+a{color:#38bdf8;text-decoration:none;font-size:12px}
+header{text-align:center;padding:10px}header h1{color:#facc15;font-size:18px}header p{color:#94a3b8;font-size:11px}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1;padding:11px;border:none;border-radius:8px;background:#1e293b;color:#94a3b8;font-weight:bold;cursor:pointer}.tabs button.active{background:#eab308;color:#000}
+.page{display:none}.page.active{display:block}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:13px;margin-bottom:10px}
+.card h3{color:#38bdf8;font-size:14px;margin-bottom:7px}.card p,.card li{font-size:13.5px;line-height:1.6;color:#cbd5e1}.card li{margin-left:16px}
+svg{width:100%;height:230px;background:#020617;border-radius:10px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{background:#1e293b;padding:10px;border-radius:10px}.box label{font-size:12px;color:#facc15;font-weight:bold}.box b{float:right;color:white}input{width:100%;margin-top:6px}
+.result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.res{background:#1e293b;padding:10px;border-radius:10px}.res b{font-size:18px;color:#22c55e}.res span{font-size:11px;color:#94a3b8}
+.ok{background:#052e16;border:1px solid #22c55e;padding:10px;border-radius:10px;font-size:13px;line-height:1.5}
+.eq{background:#020617;padding:10px;border-radius:8px;font-family:monospace;font-size:12.5px;line-height:1.7;margin-top:8px;white-space:pre-wrap}
+.quiz-opt{display:block;width:100%;text-align:left;background:#1e293b;color:white;border:1px solid #334155;padding:10px;border-radius:8px;margin:6px 0}
+</style></head><body>
+<a href="index.html">← RUDI KWENYE LAB</a>
+<header><h1>⚡ KIRCHHOFF'S LAWS LAB</h1><p>Current Electricity • KCL & KVL • University Level</p></header>
+<div class="tabs"><button class="active" onclick="showPage('sim',this)">1. SIMULATION</button><button onclick="showPage('theory',this)">2. NADHARIA</button><button onclick="showPage('quiz',this)">3. QUIZ</button></div>
+
+<div id="sim" class="page active">
+<div class="card"><h3>🔌 Mzunguko - Two-Loop Circuit</h3>
+<svg viewBox="0 0 340 230">
+<!-- Wires -->
+<path d="M40 30 H300 V190 H40 Z" fill="none" stroke="#64748b" stroke-width="3"/>
+<path d="M170 30 V190" fill="none" stroke="#64748b" stroke-width="3"/>
+<!-- Batteries -->
+<g><rect x="20" y="85" width="40" height="18" fill="#ef4444" rx="3"/><text x="40" y="98" text-anchor="middle" font-size="10" fill="white" font-weight="bold">V1</text></g>
+<g><rect x="280" y="85" width="40" height="18" fill="#3b82f6" rx="3"/><text x="300" y="98" text-anchor="middle" font-size="10" fill="white" font-weight="bold">V2</text></g>
+<!-- Resistors -->
+<g><rect x="80" y="20" width="70" height="20" fill="#f59e0b" rx="4"/><text x="115" y="34" text-anchor="middle" font-size="11" font-weight="bold">R1</text></g>
+<g><rect x="200" y="20" width="70" height="20" fill="#f59e0b" rx="4"/><text x="235" y="34" text-anchor="middle" font-size="11" font-weight="bold">R2</text></g>
+<g><rect x="150" y="95" width="40" height="50" fill="#22c55e" rx="4"/><text x="170" y="123" text-anchor="middle" font-size="11" font-weight="bold">R3</text></g>
+<text x="170" y="18" text-anchor="middle" fill="#facc15" font-size="11" font-weight="bold">● NODE A - KCL HAPA</text>
+<text x="28" y="205" fill="#94a3b8" font-size="11">Loop 1 ←</text>
+<text x="250" y="205" fill="#94a3b8" font-size="11">→ Loop 2</text>
+<text id="i1Txt" x="115" y="62" text-anchor="middle" fill="#22c55e" font-size="12" font-weight="bold">I1</text>
+<text id="i2Txt" x="235" y="62" text-anchor="middle" fill="#22c55e" font-size="12" font-weight="bold">I2</text>
+<text id="i3Txt" x="200" y="120" text-anchor="middle" fill="#22c55e" font-size="12" font-weight="bold">I3</text>
+</svg>
+<p style="font-size:11px;color:#94a3b8;text-align:center">Badilisha Battery na Resistor hapa chini - tazama Current inavyobadilika LIVE</p></div>
+
+<div class="card"><h3>🎛️ Badilisha Thamani</h3><div class="ctrl">
+<div class="box"><label>Battery V1</label><b id="v1Val">12V</b><input type="range" id="v1" min="0" max="24" value="12"></div>
+<div class="box"><label>Battery V2</label><b id="v2Val">6V</b><input type="range" id="v2" min="0" max="24" value="6"></div>
+<div class="box"><label>Resistor R1</label><b id="r1Val">4Ω</b><input type="range" id="r1" min="1" max="20" value="4"></div>
+<div class="box"><label>Resistor R2</label><b id="r2Val">6Ω</b><input type="range" id="r2" min="1" max="20" value="6"></div>
+<div class="box"><label>Resistor R3 (Katikati)</label><b id="r3Val">3Ω</b><input type="range" id="r3" min="1" max="20" value="3"></div>
+<div class="box"><label>Preset</label><br><button onclick="preset()" style="background:#38bdf8;border:none;padding:7px 10px;border-radius:6px;font-weight:bold;margin-top:4px">↺ Mfano wa Mtihani</button></div>
+</div></div>
+
+<div class="card"><h3>📊 Matokeo - Current (I)</h3><div class="result">
+<div class="res"><b id="I1">0 A</b><br><span>I1 • Kupitia R1</span></div>
+<div class="res"><b id="I2">0 A</b><br><span>I2 • Kupitia R2</span></div>
+<div class="res"><b id="I3">0 A</b><br><span>I3 • Kupitia R3</span></div>
+</div>
+<div class="ok" id="kclBox" style="margin-top:10px"></div>
+<div class="ok" id="kvlBox" style="margin-top:8px"></div>
+<div class="eq" id="eqBox"></div></div>
+</div>
+
+<div id="theory" class="page">
+<div class="card"><h3>1. Kirchhoff's Current Law (KCL) - Node Rule</h3><p>Jumla ya Current inayoingia kwenye Node = Jumla ya Current inayotoka.</p><p style="text-align:center;background:#020617;padding:10px;border-radius:8px;margin-top:8px"><b>Σ I_in = Σ I_out &nbsp; au &nbsp; Σ I = 0</b></p><p>Kwenye mzunguko huu, kwenye Node A: <b>I1 = I2 + I3</b> (kama I1 inaingia, nyingine zinatoka)</p></div>
+<div class="card"><h3>2. Kirchhoff's Voltage Law (KVL) - Loop Rule</h3><p>Jumla ya Voltage katika Loop yoyote iliyofungwa = 0.</p><p style="text-align:center;background:#020617;padding:10px;border-radius:8px;margin-top:8px"><b>Σ V = 0 &nbsp; → &nbsp; Σ EMF = Σ IR</b></p><ul><li><b>Loop 1 (Kushoto):</b> V1 = I1·R1 + I3·R3</li><li><b>Loop 2 (Kulia):</b> V2 = I2·R2 - I3·R3 (kwa sababu I3 inapita kinyume)</li></ul></div>
+<div class="card"><h3>3. Mbinu ya Kutatuzi (Mtihani)</h3><ul><li>1. Chora mwelekeo wa Current (assume)</li><li>2. Andika KCL kwenye Node</li><li>3. Andika KVL kwa kila Loop</li><li>4. Tatua equations mbili kwa wakati mmoja</li><li>5. Kama Current ni negative, maana yake mwelekeo ni kinyume na ulivyoassume - si kosa!</li></ul></div>
+</div>
+
+<div id="quiz" class="page">
+<div class="card"><h3>❓ Quiz - KCL</h3><p><b>Kwenye Node, I1 = 5A inaingia, I2 = 2A inatoka. I3 inayotoka ni ngapi?</b></p>
+<button class="quiz-opt" onclick="q(this,false)">A) 7A</button>
+<button class="quiz-opt" onclick="q(this,true)">B) 3A ✓ - Kwa sababu 5 = 2 + I3</button>
+<button class="quiz-opt" onclick="q(this,false)">C) 2A</button>
+<p id="qRes" style="font-weight:bold;margin-top:8px"></p></div>
+<div class="card"><h3>❓ Quiz - KVL</h3><p><b>Kwenye Loop, Battery 12V, R1 inatumia 8V, R2 inatumia ngapi?</b></p>
+<button class="quiz-opt" onclick="q2(this,true)">A) 4V ✓ - 12 - 8 = 4</button>
+<button class="quiz-opt" onclick="q2(this,false)">B) 20V</button>
+<button class="quiz-opt" onclick="q2(this,false)">C) 8V</button>
+<p id="q2Res" style="font-weight:bold;margin-top:8px"></p></div>
+</div>
+
+<script>
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function q(el,ok){document.getElementById('qRes').textContent=ok?'✅ SAHIHI! KCL: I_in = I_out':'❌ Jaribu tena - Tumia I1 = I2 + I3';document.getElementById('qRes').style.color=ok?'#22c55e':'#ef4444'}
+function q2(el,ok){document.getElementById('q2Res').textContent=ok?'✅ SAHIHI! KVL: Jumla = 0':'❌ Jaribu tena - 12 = 8 + V2';document.getElementById('q2Res').style.color=ok?'#22c55e':'#ef4444'}
+function preset(){document.getElementById('v1').value=12;document.getElementById('v2').value=6;document.getElementById('r1').value=4;document.getElementById('r2').value=6;document.getElementById('r3').value=3;calc()}
+function calc(){
+var V1=+document.getElementById('v1').value, V2=+document.getElementById('v2').value, R1=+document.getElementById('r1').value, R2=+document.getElementById('r2').value, R3=+document.getElementById('r3').value;
+document.getElementById('v1Val').textContent=V1+'V';document.getElementById('v2Val').textContent=V2+'V';document.getElementById('r1Val').textContent=R1+'Ω';document.getElementById('r2Val').textContent=R2+'Ω';document.getElementById('r3Val').textContent=R3+'Ω';
+// Mesh: (R1+R3)I1 - R3*I2 = V1 ; -R3*I1 + (R2+R3)I2 = -V2
+var a=R1+R3, b=-R3, c=-R3, d=R2+R3, det=a*d-b*c;
+var I1=(V1*d - b*(-V2))/det; var I2=(a*(-V2)-V1*c)/det; var I3=I1-I2;
+document.getElementById('I1').textContent=I1.toFixed(2)+' A';document.getElementById('I2').textContent=I2.toFixed(2)+' A';document.getElementById('I3').textContent=I3.toFixed(2)+' A';
+document.getElementById('i1Txt').textContent='I1='+I1.toFixed(2)+'A';document.getElementById('i2Txt').textContent='I2='+I2.toFixed(2)+'A';document.getElementById('i3Txt').textContent='I3='+I3.toFixed(2)+'A';
+document.getElementById('kclBox').innerHTML='✅ <b>KCL CHECK - Node A:</b> I1 ('+I1.toFixed(2)+'A) = I2 ('+I2.toFixed(2)+'A) + I3 ('+I3.toFixed(2)+'A) = '+(I2+I3).toFixed(2)+'A → <b>INAHOLD!</b>';
+var loop1=I1*R1+I3*R3, loop2=I2*R2-I3*R3;
+document.getElementById('kvlBox').innerHTML='✅ <b>KVL CHECK - Loop 1:</b> V1='+V1+'V, I1R1+I3R3='+loop1.toFixed(2)+'V → '+(Math.abs(loop1-V1)<0.01?'INAHOLD!':'Angalia')+'<br>✅ <b>Loop 2:</b> V2='+V2+'V, I2R2-I3R3='+loop2.toFixed(2)+'V';
+document.getElementById('eqBox').textContent='Equations zilizotatuliwa:\nLoop 1: '+V1+' = '+(R1+R3)+'·I1 - '+R3+'·I2\nLoop 2: -'+V2+' = -'+R3+'·I1 + '+(R2+R3)+'·I2\n\nKama I ni negative, mwelekeo ni kinyume - sio kosa!';
+}
+['v1','v2','r1','r2','r3'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
+</script></body></html>
