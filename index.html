@@ -22,4 +22,17 @@ footer{text-align:center;color:#64748b;font-size:11px;margin-top:20px}
 <a class="card done" href="pendulum.html"><span>🕰️</span><h3>Pendulum 3D Lab</h3><p>All Cases • Students Taking Data</p><br><span class="badge">✔ READY</span></a>
 </div>
 <footer>Designed for University Students • Geophysics Lab</footer>
-</body></html>
+
+<button id="installBtn" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:white;border:none;padding:14px 24px;border-radius:30px;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:999">📲 INSTALL APP</button>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'block';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if(deferredPrompt){ deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('installBtn').style.display='none'; }
+  else { alert('Kwenye Chrome: Bonyeza ⋮ juu kulia > Add to Home screen / Install app'); }
+});
+                        </script></body></html>
