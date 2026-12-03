@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendulum 3D Lab - All Cases</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:white}
+header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
+header a{color:#38bdf8;text-decoration:none;font-weight:700}
+h1{font-size:18px;margin:0}h1 span{font-size:12px;color:#94a3b8;display:block;font-weight:400}
+#wrap{position:relative;height:60vh;background:#020617}canvas{display:block}
+#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.7}
+#hud b{color:#facc15}.g{color:#4ade80}.r{color:#f87171}.b{color:#60a5fa}
+#cases{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
+#cases button{white-space:nowrap;padding:9px 12px;border-radius:20px;border:1px solid #334155;background:#1e293b;color:white;cursor:pointer;font-size:13px}
+#cases button.active{background:#22c55e;border-color:#22c55e;font-weight:800}
+#controls{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1e293b;padding:12px;border-radius:14px}.card label{font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px}
+input[type=range]{width:100%}
+button.big{padding:12px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px}
+.launch{background:#22c55e;color:white}.reset{background:#ef4444;color:white}.pause{background:#f59e0b}
+#data{background:#1e293b;margin:0 14px 14px;padding:12px;border-radius:14px;font-size:13px;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #334155;padding:6px;text-align:center}th{background:#0f172a;color:#facc15}
+.legend{padding:0 14px 14px;font-size:13px;color:#cbd5e1;line-height:1.8}
+@media(max-width:600px){#controls{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><h1>🕰️ Pendulum 3D Lab<span>All Cases • Students Taking Data • T = 2π√(L/g)</span></h1></div><a href="index.html">← Home</a></header>
+<div id="wrap"><div id="hud">
+⏱ Time: <b id="t">0.00 s</b> | Swings: <b id="swings">0</b><br>
+📐 Angle θ: <b id="ang">0°</b> | <span class="g">Velocity:</span> <b id="vel">0 m/s</b><br>
+<span class="r">a = -g/L • sinθ:</span> <b id="acc">0 m/s²</b><br>
+🕰️ Period T: <b id="period">0 s</b> | Theory: <b id="theory">0 s</b> | Freq: <b id="freq">0 Hz</b><br>
+👩‍🎓 Student Data: <b id="studentNote">Waiting for swing...</b>
+</div></div>
+
+<div id="cases">
+<button class="active" onclick="setCase('small',this)">1. Small Angle (10°)</button>
+<button onclick="setCase('large',this)">2. Large Angle (70°)</button>
+<button onclick="setCase('long',this)">3. Long Pendulum (4m)</button>
+<button onclick="setCase('short',this)">4. Short Pendulum (1m)</button>
+<button onclick="setCase('heavy',this)">5. Heavy Bob (10kg)</button>
+<button onclick="setCase('light',this)">6. Light Bob (0.5kg)</button>
+<button onclick="setCase('moon',this)">7. Moon g=1.6</button>
+<button onclick="setCase('jupiter',this)">8. Jupiter g=24.8</button>
+<button onclick="setCase('damped',this)">9. Damped (Air)</button>
+<button onclick="setCase('double',this)">10. Double Compare</button>
+</div>
+
+<div id="controls">
+<div class="card"><label>📏 Length L: <b id="lVal">2.0 m</b></label><input type="range"
