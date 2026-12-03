@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pendulum 3D Lab - All Cases</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<title>Pendulum 3D Lab</title>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:white}
 header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
 header a{color:#38bdf8;text-decoration:none;font-weight:700}
 h1{font-size:18px;margin:0}h1 span{font-size:12px;color:#94a3b8;display:block;font-weight:400}
-#wrap{position:relative;height:60vh;background:#020617}canvas{display:block}
-#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.7}
-#hud b{color:#facc15}.g{color:#4ade80}.r{color:#f87171}.b{color:#60a5fa}
+#wrap{position:relative;height:58vh;background:#020617}canvas{display:block}
+#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.7;z-index:10}
+#hud b{color:#facc15}
 #cases{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
 #cases button{white-space:nowrap;padding:9px 12px;border-radius:20px;border:1px solid #334155;background:#1e293b;color:white;cursor:pointer;font-size:13px}
-#cases button.active{background:#22c55e;border-color:#22c55e;font-weight:800}
+#cases button.active{background:#22c55e;font-weight:800}
 #controls{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#1e293b;padding:12px;border-radius:14px}.card label{font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px}
 input[type=range]{width:100%}
@@ -27,24 +27,142 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid 
 <header><div><h1>🕰️ Pendulum 3D Lab<span>All Cases • Students Taking Data • T = 2π√(L/g)</span></h1></div><a href="index.html">← Home</a></header>
 <div id="wrap"><div id="hud">
 ⏱ Time: <b id="t">0.00 s</b> | Swings: <b id="swings">0</b><br>
-📐 Angle θ: <b id="ang">0°</b> | <span class="g">Velocity:</span> <b id="vel">0 m/s</b><br>
-<span class="r">a = -g/L • sinθ:</span> <b id="acc">0 m/s²</b><br>
-🕰️ Period T: <b id="period">0 s</b> | Theory: <b id="theory">0 s</b> | Freq: <b id="freq">0 Hz</b><br>
-👩‍🎓 Student Data: <b id="studentNote">Waiting for swing...</b>
+📐 Angle θ: <b id="ang">35°</b> | <span style="color:#4ade80">Velocity:</span> <b id="vel">0 m/s</b><br>
+<span style="color:#f87171">a = -g/L • sinθ:</span> <b id="acc">0 m/s²</b><br>
+🕰️ Period T: <b id="period">-</b> | Theory: <b id="theory">2.84 s</b> | Freq: <b id="freq">0.35 Hz</b><br>
+👩‍🎓 Student: <b id="studentNote">Bonyeza START!</b>
 </div></div>
-
 <div id="cases">
 <button class="active" onclick="setCase('small',this)">1. Small Angle (10°)</button>
 <button onclick="setCase('large',this)">2. Large Angle (70°)</button>
-<button onclick="setCase('long',this)">3. Long Pendulum (4m)</button>
-<button onclick="setCase('short',this)">4. Short Pendulum (1m)</button>
-<button onclick="setCase('heavy',this)">5. Heavy Bob (10kg)</button>
-<button onclick="setCase('light',this)">6. Light Bob (0.5kg)</button>
+<button onclick="setCase('long',this)">3. Long (4m)</button>
+<button onclick="setCase('short',this)">4. Short (1m)</button>
+<button onclick="setCase('heavy',this)">5. Heavy (10kg)</button>
+<button onclick="setCase('light',this)">6. Light (0.5kg)</button>
 <button onclick="setCase('moon',this)">7. Moon g=1.6</button>
 <button onclick="setCase('jupiter',this)">8. Jupiter g=24.8</button>
-<button onclick="setCase('damped',this)">9. Damped (Air)</button>
+<button onclick="setCase('damped',this)">9. Damped</button>
 <button onclick="setCase('double',this)">10. Double Compare</button>
 </div>
-
 <div id="controls">
-<div class="card"><label>📏 Length L: <b id="lVal">2.0 m</b></label><input type="range"
+<div class="card"><label>📏 Length L: <b id="lVal">2.0 m</b></label><input type="range" id="len" min="0.8" max="4" step="0.1" value="2"></div>
+<div class="card"><label>📐 Start Angle: <b id="aVal">35°</b></label><input type="range" id="angle" min="5" max="80" value="35"></div>
+<div class="card"><label>⚖️ Mass: <b id="mVal">2.0 kg</b></label><input type="range" id="mass" min="0.5" max="10" step="0.5" value="2"></div>
+<div class="card"><label>🌍 Gravity: <b id="gVal">9.8 m/s²</b></label><input type="range" id="grav" min="1.6" max="24.8" step="0.1" value="9.8"></div>
+<div class="card"><label>💨 Air Resistance: <b id="dVal">0.00</b></label><input type="range" id="damp" min="0" max="0.3" step="0.01" value="0"></div>
+<div class="card"><label>⏩ Slow Motion</label><input type="range" id="slow" min="0.2" max="1" step="0.1" value="1"></div>
+</div>
+<div style="padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+<button class="big launch" onclick="start()">▶ START</button>
+<button class="big pause" onclick="pause()">⏸ PAUSE</button>
+<button class="big reset" onclick="reset()">🔄 RESET</button>
+</div>
+<div id="data"><b>📋 STUDENT DATA TABLE:</b>
+<table><tr><th>Swing #</th><th>Time (s)</th><th>Period T (s)</th><th>Angle</th><th>Vel Max</th></tr><tbody id="tbody"><tr><td colspan="5">Bonyeza START ili wanafunzi waanze kuchukua data...</td></tr></tbody></table>
+</div>
+<div class="legend">🟢 Green = Velocity • 🔴 Red = Acceleration • 👩‍🎓 Pink=Stopwatch, Blue=Notebook, Green=Calculator • 💡 L ndefu = T kubwa. Mass haibadili T!</div>
+<script>
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x020617);
+let camera=new THREE.PerspectiveCamera(60,window.innerWidth/(window.innerHeight*0.58),0.1,200);
+camera.position.set(9,4,13);
+let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth,window.innerHeight*0.58);
+document.getElementById('wrap').appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.9));
+let light=new THREE.DirectionalLight(0xffffff,0.9); light.position.set(8,15,8); scene.add(light);
+let floor=new THREE.Mesh(new THREE.PlaneGeometry(30,20),new THREE.MeshStandardMaterial({color:0x1e293b})); floor.rotation.x=-Math.PI/2; floor.position.y=-3.2; scene.add(floor);
+let grid=new THREE.GridHelper(30,15,0x334155,0x1e293b); grid.position.y=-3.19; scene.add(grid);
+let pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,7,16),new THREE.MeshStandardMaterial({color:0x94a3b8})); pole.position.set(-2.5,0.3,0); scene.add(pole);
+let arm=new THREE.Mesh(new THREE.BoxGeometry(3,0.15,0.15),new THREE.MeshStandardMaterial({color:0x94a3b8})); arm.position.set(-1,3.8,0); scene.add(arm);
+let base=new THREE.Mesh(new THREE.BoxGeometry(2,0.2,1),new THREE.MeshStandardMaterial({color:0x64748b})); base.position.set(-2.5,-3.1,0); scene.add(base);
+let pivot=new THREE.Group(); pivot.position.set(0,3.8,0); scene.add(pivot);
+let rod=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1,12),new THREE.MeshStandardMaterial({color:0x60a5fa})); pivot.add(rod);
+let bob=new THREE.Mesh(new THREE.SphereGeometry(0.45,32,32),new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0x92400e})); pivot.add(bob);
+let pivot2=new THREE.Group(); pivot2.position.set(1.4,3.8,0); scene.add(pivot2);
+let rod2=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1,12),new THREE.MeshStandardMaterial({color:0xf87171})); pivot2.add(rod2);
+let bob2=new THREE.Mesh(new THREE.SphereGeometry(0.35,32,32),new THREE.MeshStandardMaterial({color:0xf87171})); pivot2.add(bob2); pivot2.visible=false;
+let trailPts=[], trailGeo=new THREE.BufferGeometry(), trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xfacc15})); scene.add(trail);
+function mkArrow(c){let a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),2,c,0.4,0.25); scene.add(a); return a;}
+let velArrow=mkArrow(0x4ade80), accArrow=mkArrow(0xf87171);
+function makeStudent(x,z,shirt,skin,label){
+  let g=new THREE.Group(); g.position.set(x,-3.2,z);
+  let legs=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.9,0.3),new THREE.MeshStandardMaterial({color:0x1e293b})); legs.position.y=0.45; g.add(legs);
+  let body=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.38,1.1,12),new THREE.MeshStandardMaterial({color:shirt})); body.position.y=1.45; g.add(body);
+  let head=new THREE.Mesh(new THREE.SphereGeometry(0.32,20,20),new THREE.MeshStandardMaterial({color:skin})); head.position.y=2.35; g.add(head);
+  let hair=new THREE.Mesh(new THREE.SphereGeometry(0.33,20,20,0,Math.PI*2,0,1.2),new THREE.MeshStandardMaterial({color:0x111827})); hair.position.y=2.42; g.add(hair);
+  let tool=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.6,0.05),new THREE.MeshStandardMaterial({color:0xffffff})); tool.position.set(0.4,1.35,0.55); g.add(tool);
+  let cv=document.createElement('canvas'); cv.width=256; cv.height=64; let ctx=cv.getContext('2d'); ctx.fillStyle='white'; ctx.font='bold 26px Arial'; ctx.fillText(label,10,40);
+  let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv)})); sp.scale.set(2.4,0.6,1); sp.position.y=3.1; g.add(sp);
+  scene.add(g); return g;
+}
+let s1=makeStudent(3.2,2.5,0xec4899,0x8d5524,'⏱ STOPWATCH');
+let s2=makeStudent(4.6,-1,0x3b82f6,0xffdbac,'📓 NOTEBOOK');
+let s3=makeStudent(3.2,-3,0x22c55e,0x5c3836,'🧮 CALCULATOR');
+let theta=0.61, omega=0, time=0, running=false, paused=false, lastCross=-1, swings=0, swingTimes=[], L=2, doubleMode=false, theta2=0.61, omega2=0;
+function updatePendulum(){ rod.scale.y=L; rod.position.y=-L/2; bob.position.y=-L; bob.scale.setScalar(0.7+ (+document.getElementById('mass').value)*0.06); rod2.scale.y=L*0.5; rod2.position.y=-L*0.25; bob2.position.y=-L*0.5; pivot2.visible=doubleMode; }
+function start(){ running=true; paused=false; }
+function pause(){ paused=!paused; }
+function reset(){ theta=+document.getElementById('angle').value*Math.PI/180; theta2=theta; omega=0; omega2=0; time=0; swings=0; swingTimes=[]; lastCross=-1; trailPts=[]; trailGeo.setFromPoints([]); running=false; pivot.rotation.z=theta; updateHUD(); document.getElementById('tbody').innerHTML='<tr><td colspan="5">Bonyeza START ili wanafunzi waanze kuchukua data...</td></tr>'; }
+function setCase(c,btn){ document.querySelectorAll('#cases button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); doubleMode=false;
+  if(c=='small'){setVal('angle',10);setVal('len',2);setVal('mass',2);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='large'){setVal('angle',70);setVal('len',2);setVal('mass',2);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='long'){setVal('angle',35);setVal('len',4);setVal('mass',2);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='short'){setVal('angle',35);setVal('len',1);setVal('mass',2);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='heavy'){setVal('angle',35);setVal('len',2);setVal('mass',10);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='light'){setVal('angle',35);setVal('len',2);setVal('mass',0.5);setVal('grav',9.8);setVal('damp',0);}
+  if(c=='moon'){setVal('angle',35);setVal('len',2);setVal('mass',2);setVal('grav',1.6);setVal('damp',0);}
+  if(c=='jupiter'){setVal('angle',35);setVal('len',2);setVal('mass',2);setVal('grav',24.8);setVal('damp',0);}
+  if(c=='damped'){setVal('angle',60);setVal('len',2);setVal('mass',2);setVal('grav',9.8);setVal('damp',0.15);}
+  if(c=='double'){doubleMode=true;setVal('angle',35);setVal('len',3);setVal('mass',2);setVal('grav',9.8);setVal('damp',0);}
+  reset();
+}
+function setVal(id,v){ document.getElementById(id).value=v; document.getElementById(id).dispatchEvent(new Event('input')); }
+function updateHUD(){ let g=+document.getElementById('grav').value, T=2*Math.PI*Math.sqrt(L/g);
+  document.getElementById('t').textContent=time.toFixed(2)+' s';
+  document.getElementById('swings').textContent=swings;
+  document.getElementById('ang').textContent=(theta*180/Math.PI).toFixed(1)+'°';
+  document.getElementById('vel').textContent=Math.abs(omega*L).toFixed(2)+' m/s';
+  document.getElementById('acc').textContent=(-g/L*Math.sin(theta)).toFixed(2)+' m/s²';
+  document.getElementById('period').textContent=swingTimes.length>0?swingTimes[swingTimes.length-1].toFixed(2)+' s':'-';
+  document.getElementById('theory').textContent=T.toFixed(2)+' s';
+  document.getElementById('freq').textContent=(1/T).toFixed(2)+' Hz';
+}
+let clock=new THREE.Clock();
+function animate(){ requestAnimationFrame(animate);
+  let dt=Math.min(clock.getDelta(),0.05); let slow=+document.getElementById('slow').value;
+  if(running && !paused){
+    let g=+document.getElementById('grav').value, damp=+document.getElementById('damp').value; L=+document.getElementById('len').value; dt*=slow; time+=dt;
+    let prevTheta=theta; let alpha=-g/L*Math.sin(theta)-damp*omega; omega+=alpha*dt; theta+=omega*dt;
+    if(doubleMode){ let a2=-g/(L*0.5)*Math.sin(theta2); omega2+=a2*dt; theta2+=omega2*dt; pivot2.rotation.z=theta2; }
+    pivot.rotation.z=theta;
+    if(Math.sign(theta)!=Math.sign(prevTheta)){
+      swings++;
+      if(lastCross>=0){ let T=time-lastCross; swingTimes.push(T);
+        let tb=document.getElementById('tbody'); if(swings==1) tb.innerHTML='';
+        tb.innerHTML+='<tr><td>'+swings+'</td><td>'+time.toFixed(2)+'</td><td>'+T.toFixed(2)+'</td><td>'+(Math.abs(theta)*180/Math.PI).toFixed(1)+'°</td><td>'+Math.abs(omega*L).toFixed(2)+'</td></tr>';
+        document.getElementById('studentNote').textContent='Swing '+swings+': T='+T.toFixed(2)+'s - Student ameandika!';
+      }
+      lastCross=time;
+    }
+    let bp=new THREE.Vector3(); bob.getWorldPosition(bp); trailPts.push(bp); if(trailPts.length>200) trailPts.shift(); trailGeo.setFromPoints(trailPts);
+    velArrow.position.copy(bp); accArrow.position.copy(bp);
+    let tangent=new THREE.Vector3(Math.cos(theta)*Math.sign(omega||1), -Math.sin(theta)*Math.sign(omega||1),0);
+    if(Math.abs(omega)>0.01){ velArrow.setDirection(tangent.normalize()); velArrow.setLength(Math.abs(omega*L)*0.6+0.3,0.3,0.2); velArrow.visible=true; } else velArrow.visible=false;
+    accArrow.setDirection(new THREE.Vector3(-Math.sin(theta),-0.2,0).normalize()); accArrow.setLength(1.2,0.3,0.2);
+    [s1,s2,s3].forEach(s=>{ s.lookAt(bp.x,0,bp.z); });
+    updateHUD();
+  }
+  renderer.render(scene,camera);
+}
+['len','angle','mass','grav','damp','slow'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{
+    if(id=='len'){ L=+e.target.value; document.getElementById('lVal').textContent=L.toFixed(1)+' m'; }
+    if(id=='angle') document.getElementById('aVal').textContent=e.target.value+'°';
+    if(id=='mass') document.getElementById('mVal').textContent=e.target.value+' kg';
+    if(id=='grav') document.getElementById('gVal').textContent=e.target.value+' m/s²';
+    if(id=='damp') document.getElementById('dVal').textContent=(+e.target.value).toFixed(2);
+    updatePendulum(); updateHUD();
+  });
+});
+reset(); updatePendulum(); animate();
+window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/(window.innerHeight*0.58); camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight*0.58); });
+</script></body></html>
